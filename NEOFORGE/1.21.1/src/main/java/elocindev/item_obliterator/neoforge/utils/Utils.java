@@ -65,18 +65,19 @@ public class Utils {
     public static boolean isDisabled(ItemStack stack) {
         if (stack == null || stack.isEmpty() || stack.is(Items.AIR)) return false;
 
-        if (stack.has(DataComponents.CUSTOM_DATA)) {
-            CustomData tag = stack.get(DataComponents.CUSTOM_DATA);
-            if (tag != null) {
-                String nbtString = tag.toString();
-                for (String blacklisted_nbt : ItemObliterator.Config.blacklisted_nbt) {
-                    if (blacklisted_nbt == null || blacklisted_nbt.startsWith("//")) continue;
+        if (!ItemObliterator.Config.blacklisted_nbt.isEmpty()) {
+            String nbtString = stack.getComponents().toString();
+            for (String blacklisted_nbt : ItemObliterator.Config.blacklisted_nbt) {
+                if (blacklisted_nbt == null || blacklisted_nbt.startsWith("//")) continue;
 
-                    if (nbtString.contains(blacklisted_nbt)) return true;
+                if (nbtString.contains(blacklisted_nbt)) {
+                    return true;
+                }
 
-                    if (blacklisted_nbt.startsWith("!")) {
-                        String regex = blacklisted_nbt.substring(1);
-                        if (nbtString.matches(regex)) return true;
+                if (blacklisted_nbt.startsWith("!")) {
+                    String regex = blacklisted_nbt.substring(1);
+                    if (nbtString.matches(regex)) {
+                        return true;
                     }
                 }
             }
